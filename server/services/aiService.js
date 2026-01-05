@@ -1,5 +1,12 @@
 import dotenv from "dotenv";
-dotenv.config();
+const result = dotenv.config();
+
+if (result.error) {
+    console.error("❌ Error loading .env file:", result.error);
+} else {
+    console.log("✅ .env file loaded successfully");
+    console.log("Key found: ", !!process.env.GEMINI_API_KEY);
+}
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import test from "node:test";
@@ -854,9 +861,10 @@ function findBestMockKey(prompt) {
 
 export async function generateComponentCode(prompt, framework) {
     const modelNames = [
-        "gemini-1.5-flash-latest",
-        "gemini-1.5",
-        "gemini-1.0"
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-2.5-flash",
+        "gemini-1.5-flash",
     ];
 
     if (genAI) {
@@ -867,22 +875,31 @@ export async function generateComponentCode(prompt, framework) {
                 const systemPrompt = createSystemPrompt(prompt, framework);
 
                 // Modify system prompt to remove responsiveness
-                const nonResponsivePrompt = systemPrompt.replace(/Make it responsive/g, "");
+                //const nonResponsivePrompt = systemPrompt.replace(/Make it responsive/g, "");
 
-                const result = await model.generateContent(nonResponsivePrompt);
+                const result = await model.generateContent(systemPrompt);
                 const response = await result.response;
                 let code = response.text();
 
                 // Clean up the response - remove markdown code blocks if present
-                code = code.replace(/```[\w]*\n?/g, '').trim();
+                code = code.replace(/```(?:html|css|javascript|typescript|jsx|tsx)?\n?/g, '').trim();
+                code = code.replace(/```$/g, '').trim();
 
                 console.log(`✅ AI generation successful with model ${modelName} (${code.length} characters)`);
                 return code;
             } catch (error) {
-                console.error(`❌ Model ${modelName} failed:`, error.message);
+                console.error(`❌ Model ${modelName} Error:`, {
+                    message: error.message,
+                    status: error.status || "Unknown Status",
+                    details: error.response?.data || "No additional data"
+                });
+                //If the error is an Invalid API Key, don't bother trying other models
+                if (error.message.includes("API_KEY_INVALID") || error.message.includes("401")) {
+                    console.error("Critical: Your GEMINI_API_KEY is invalid.");
+                    break;
+                }
             }
         }
-
         console.log("⚠️  All models failed. Falling back to mock response.");
     }
 
