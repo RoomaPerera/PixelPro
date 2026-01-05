@@ -2,14 +2,15 @@ import dotenv from "dotenv";
 dotenv.config();
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import test from "node:test";
 
 // ============================================
 // MOCK AI RESPONSES
 // ============================================
 
 const mockResponses = {
-  html: {
-    default: `<!DOCTYPE html>
+    html: {
+        default: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -101,8 +102,8 @@ const mockResponses = {
   </div>
 </body>
 </html>`,
-    
-    button: `<!DOCTYPE html>
+
+        button: `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -174,10 +175,77 @@ const mockResponses = {
   </div>
 </body>
 </html>`,
-  },
+        navbar: `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body { font-family: sans-serif; margin: 0; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; border-bottom: 1px solid #eee; }
+        .logo { font-weight: bold; color: #7c3aed; font-size: 1.5rem; }
+        .links a { margin: 0 1rem; text-decoration: none; color: #666; }
+        .btn { background: #7c3aed; color: white; padding: 0.5rem 1rem; border-radius: 20px; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">PixelPro</div>
+        <div class="links">
+            <a href="#">Features</a>
+            <a href="#">Pricing</a>
+        </div>
+        <a href="#" class="btn">Get Started</a>
+    </nav>
+</body>
+</html>`,
 
-  tailwind: {
-    default: `<!-- Modern Card Component with Tailwind CSS -->
+        hero: `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; margin: 0; text-align: center; padding: 4rem 2rem; }
+        h1 { font-size: 3rem; margin-bottom: 1rem; }
+        p { color: #666; max-width: 600px; margin: 0 auto 2rem; }
+        .btn { background: #7c3aed; color: white; padding: 1rem 2rem; border-radius: 8px; border: none; font-size: 1.1rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Build with AI</h1>
+    <p>The fastest way to generate modern UI components for your next project.</p>
+    <button class="btn">Start Building</button>
+</body>
+</html>`,
+
+        form: `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; background: #f9fafb; padding: 2rem; }
+        .form-card { max-width: 400px; margin: 0 auto; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        input, textarea { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .btn { width: 100%; background: #7c3aed; color: white; border: none; padding: 1rem; border-radius: 6px; cursor: pointer; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <h2>Contact Us</h2>
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="input-group">
+            <label>Message</label>
+            <textarea rows="4"></textarea>
+        </div>
+        <button class="btn">Send Message</button>
+    </div>
+</body>
+</html>`
+    },
+
+    tailwind: {
+        default: `<!-- Modern Card Component with Tailwind CSS -->
 <div class="min-h-screen bg-gray-50 flex items-center justify-center p-6">
   <div class="max-w-md w-full">
     <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
@@ -235,7 +303,7 @@ const mockResponses = {
   </div>
 </div>`,
 
-    form: `<!-- Modern Login Form with Tailwind CSS -->
+        form: `<!-- Modern Login Form with Tailwind CSS -->
 <div class="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900 flex items-center justify-center p-4">
   <div class="w-full max-w-md">
     <!-- Card -->
@@ -320,10 +388,82 @@ const mockResponses = {
     </div>
   </div>
 </div>`,
-  },
+        navbar: `<nav class="bg-white border-b border-gray-100 py-4 px-6 flex justify-between items-center sticky top-0 z-50">
+    <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-purple-600 rounded-lg"></div>
+        <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-600">PixelPro</span>
+    </div>
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+        <a href="#" class="hover:text-purple-600 transition">Products</a>
+        <a href="#" class="hover:text-purple-600 transition">Solutions</a>
+        <a href="#" class="hover:text-purple-600 transition">Pricing</a>
+    </div>
+    <div class="flex items-center gap-4">
+        <button class="bg-purple-600 text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-purple-700 transition">Get Started</button>
+    </div>
+</nav>`,
 
-  react: {
-    default: `import React, { useState } from 'react';
+        hero: `<section class="py-20 px-6 text-center bg-white">
+    <h1 class="text-5xl md:text-7xl font-extrabold text-gray-900 mb-8">Build your next UI <span class="text-purple-600">faster</span></h1>
+    <p class="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">Generate production-ready components using simple text prompts.</p>
+    <button class="px-8 py-4 bg-purple-600 text-white rounded-xl font-bold text-lg hover:bg-purple-700 transition shadow-lg shadow-purple-200">Start Generating</button>
+</section>`,
+
+        pricing: `<section class="py-20 bg-gray-50 px-6">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8">
+        <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+            <h3 class="text-lg font-bold mb-2">Starter</h3>
+            <div class="text-4xl font-black mb-8">$0<span class="text-lg text-gray-400 font-normal">/mo</span></div>
+            <button class="w-full py-3 border border-gray-200 rounded-xl font-bold hover:bg-gray-50">Get Started</button>
+        </div>
+        <div class="bg-white p-8 rounded-3xl border-2 border-purple-500 shadow-xl">
+            <h3 class="text-lg font-bold mb-2">Pro</h3>
+            <div class="text-4xl font-black mb-8">$19<span class="text-lg text-gray-400 font-normal">/mo</span></div>
+            <button class="w-full py-3 bg-purple-600 text-white rounded-xl font-bold">Start Free Trial</button>
+        </div>
+    </div>
+</section>`,
+
+        testimonials: `<section class="py-20 bg-white px-6">
+    <div class="max-w-md mx-auto p-6 rounded-2xl bg-gray-50 border border-gray-100">
+        <p class="text-gray-700 italic mb-6">"PixelPro transformed our workflow. We build prototypes in minutes instead of days."</p>
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-purple-600"></div>
+            <div class="font-bold text-sm">Sarah Jenkins</div>
+        </div>
+    </div>
+</section>`,
+
+        dashboard: `<div class="flex min-h-screen bg-gray-50">
+    <aside class="w-64 bg-white border-r p-6 hidden lg:block">
+    <div class="font-bold text-xl mb-10 text-purple-600">PixelPro</div>
+    <nav class="space-y-2">
+        <a href="#" class="block p-3 bg-purple-50 text-purple-600 rounded-lg font-medium">Overview</a>
+        <a href="#" class="block p-3 text-gray-600 hover:bg-gray-50 rounded-lg">Projects</a>
+    </nav>
+    </aside>
+    <main class="flex-1 p-8">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div class="text-gray-500 text-sm mb-1">Total Generates</div>
+            <div class="text-2xl font-bold">1,284</div>
+        </div>
+    </main>
+</div>`,
+
+        modal: `<div class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8">
+        <h3 class="text-xl font-bold text-gray-900 mb-2">Are you sure?</h3>
+        <p class="text-gray-600 mb-8">This action cannot be undone. All your progress will be lost.</p>
+        <div class="flex gap-3">
+            <button class="flex-1 py-3 border border-gray-200 rounded-xl font-semibold">Cancel</button>
+            <button class="flex-1 py-3 bg-red-600 text-white rounded-xl font-semibold">Delete</button>
+        </div>
+    </div>
+</div>`,
+    },
+
+    react: {
+        default: `import React, { useState } from 'react';
 
 /**
  * Modern Card Component
@@ -435,7 +575,7 @@ const FeatureItem: React.FC<{ text: string }> = ({ text }) => (
 
 export default Card;`,
 
-    button: `import React, { ButtonHTMLAttributes, forwardRef } from 'react';
+        button: `import React, { ButtonHTMLAttributes, forwardRef } from 'react';
 
 /**
  * Button Component
@@ -574,7 +714,38 @@ const Spinner: React.FC<{ size: ButtonSize }> = ({ size }) => {
  */
 
 export default Button;`,
-  },
+        form: `import React from 'react';
+export default function LoginForm() {
+return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+        <h2 className="text-2xl font-bold mb-6 text-center">Login to PixelPro</h2>
+        <form className="space-y-4">
+            <div>
+                <label className="block text-sm font-medium text-gray-700">Email</label>
+                <input type="email" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" />
+            </div>
+            <div>
+                <label className="block text-sm font-medium text-gray-700">Password</label>
+                <input type="password" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" />
+            </div>
+            <button className="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700">Sign In</button>
+        </form>
+        </div>
+    </div>
+);}`,
+        navbar: `import React from 'react';
+const Navbar = () => (
+<nav className="flex justify-between items-center p-4 border-b">
+    <div className="text-xl font-bold text-purple-600">PixelPro AI</div>
+    <div className="space-x-4">
+        <button className="text-gray-600 hover:text-purple-600">Docs</button>
+        <button className="bg-purple-600 text-white px-4 py-2 rounded-lg">Get Started</button>
+    </div>
+</nav>
+);
+export default Navbar;`
+    },
 };
 
 // ============================================
@@ -587,20 +758,20 @@ export default Button;`,
  */
 let genAI = null;
 if (process.env.GEMINI_API_KEY) {
-  genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  console.log("✅ Google Gemini AI initialized");
+    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    console.log("✅ Google Gemini AI initialized");
 } else {
-  console.warn("⚠️  No GEMINI_API_KEY found. Using mock responses. Get your key at: https://makersuite.google.com/app/apikey");
+    console.warn("⚠️  No GEMINI_API_KEY found. Using mock responses. Get your key at: https://makersuite.google.com/app/apikey");
 }
 
 /**
  * Creates a detailed system prompt for the AI based on the framework
  */
 function createSystemPrompt(prompt, framework) {
-  const baseInstructions = `You are an expert frontend developer. Generate ONLY the code, no explanations or markdown formatting.`;
-  
-  const frameworkInstructions = {
-    html: `
+    const baseInstructions = `You are an expert frontend developer. Generate ONLY the code, no explanations or markdown formatting.`;
+
+    const frameworkInstructions = {
+        html: `
 Generate a complete, standalone HTML file with embedded CSS.
 Requirements:
 - Use semantic HTML5
@@ -614,7 +785,7 @@ Requirements:
 
 User request: ${prompt}
 `,
-    tailwind: `
+        tailwind: `
 Generate HTML with Tailwind CSS utility classes.
 Requirements:
 - Use Tailwind CSS utility classes only
@@ -627,7 +798,7 @@ Requirements:
 
 User request: ${prompt}
 `,
-    react: `
+        react: `
 Generate a React functional component with TypeScript.
 Requirements:
 - Use TypeScript with proper interfaces/types
@@ -642,9 +813,9 @@ Requirements:
 
 User request: ${prompt}
 `
-  };
+    };
 
-  return baseInstructions + "\n\n" + frameworkInstructions[framework];
+    return baseInstructions + "\n\n" + frameworkInstructions[framework];
 }
 
 /**
@@ -655,66 +826,77 @@ User request: ${prompt}
  * @param {string} framework - Target framework (html, tailwind, react)
  * @returns {Promise<string>} Generated code
  */
+
+/*
+* Maps keywords in the user prompt to specific mock templates.
+*/
+function findBestMockKey(prompt) {
+    const promptLower = prompt.toLowerCase();
+
+    //These are the keywords the Librarian looks for
+    const keywordMap = {
+        navbar: ['nav', 'header', 'menu', 'navigation', 'topbar', 'navbar'],
+        hero: ['hero', 'banner', 'intro', 'welcome', 'headline'],
+        pricing: ['price', 'pricing', 'plan', 'subscription', 'tier', 'cost'],
+        testimonials: ['testimonial', 'review', 'quote', 'customer', 'feedback'],
+        form: ['form', 'login', 'signup', 'input', 'contact', 'register'],
+        dashboard: ['dashboard', 'admin', 'stats', 'sidebar', 'panel'],
+        modal: ['modal', 'popup', 'dialog', 'alert', 'overlay'],
+        button: ['button', 'btn', 'cta', 'click']
+    }
+    for (const [key, keywords] of Object.entries(keywordMap)) {
+        if (keywords.some(keyword => promptLower.includes(keyword))) {
+            return key;
+        }
+    }
+    return 'default'; // if no keywords match, return default
+};
+
 export async function generateComponentCode(prompt, framework) {
-  const modelNames = [
-    "gemini-1.5-flash-latest",
-    "gemini-1.5",
-    "gemini-1.0"
-  ];
+    const modelNames = [
+        "gemini-1.5-flash-latest",
+        "gemini-1.5",
+        "gemini-1.0"
+    ];
 
-  if (genAI) {
-    for (const modelName of modelNames) {
-      try {
-        console.log(`🤖 Trying model: ${modelName}`);
-        const model = genAI.getGenerativeModel({ model: modelName });
-        const systemPrompt = createSystemPrompt(prompt, framework);
+    if (genAI) {
+        for (const modelName of modelNames) {
+            try {
+                console.log(`🤖 Trying model: ${modelName}`);
+                const model = genAI.getGenerativeModel({ model: modelName });
+                const systemPrompt = createSystemPrompt(prompt, framework);
 
-        // Modify system prompt to remove responsiveness
-        const nonResponsivePrompt = systemPrompt.replace(/Make it responsive/g, "");
+                // Modify system prompt to remove responsiveness
+                const nonResponsivePrompt = systemPrompt.replace(/Make it responsive/g, "");
 
-        const result = await model.generateContent(nonResponsivePrompt);
-        const response = await result.response;
-        let code = response.text();
+                const result = await model.generateContent(nonResponsivePrompt);
+                const response = await result.response;
+                let code = response.text();
 
-        // Clean up the response - remove markdown code blocks if present
-        code = code.replace(/```[\w]*\n?/g, '').trim();
+                // Clean up the response - remove markdown code blocks if present
+                code = code.replace(/```[\w]*\n?/g, '').trim();
 
-        console.log(`✅ AI generation successful with model ${modelName} (${code.length} characters)`);
-        return code;
-      } catch (error) {
-        console.error(`❌ Model ${modelName} failed:`, error.message);
-      }
+                console.log(`✅ AI generation successful with model ${modelName} (${code.length} characters)`);
+                return code;
+            } catch (error) {
+                console.error(`❌ Model ${modelName} failed:`, error.message);
+            }
+        }
+
+        console.log("⚠️  All models failed. Falling back to mock response.");
     }
 
-    console.log("⚠️  All models failed. Falling back to mock response.");
-  }
+    // Fallback to mock responses
+    console.log(`Using intelligent mock response for framework: ${framework}`);
 
-  // Fallback to mock responses
-  console.log(`📦 Using mock response for ${framework} component`);
-  await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 1000)); // Simulate delay
+    const bestKey = findBestMockKey(prompt);
 
-  const promptLower = prompt.toLowerCase();
-
-  if (framework === "html") {
-    if (promptLower.includes("button")) {
-      return mockResponses.html.button;
+    //try to find that template for the selected framework
+    //if exist, return it
+    if (mockResponses[framework] && mockResponses[framework][bestKey]) {
+        return mockResponses[framework][bestKey];
     }
-    return mockResponses.html.default;
-  }
-
-  if (framework === "tailwind") {
-    if (promptLower.includes("form") || promptLower.includes("login")) {
-      return mockResponses.tailwind.form;
-    }
-    return mockResponses.tailwind.default;
-  }
-
-  if (framework === "react") {
-    if (promptLower.includes("button")) {
-      return mockResponses.react.button;
-    }
-    return mockResponses.react.default;
-  }
-
-  return mockResponses[framework].default;
+    //else return default template for that framework
+    return mockResponses[framework]?.default || "/*Error: Template not found*/";
 }
